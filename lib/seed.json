@@ -1,0 +1,568 @@
+{
+ "wa": "918149999981",
+ "business": "Switchon Service",
+ "products": [
+  {
+   "id": "p01",
+   "type": "RO",
+   "code": "16000081",
+   "desc": "Sediment Filter In/out One Side-(S)",
+   "dp": 460,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p02",
+   "type": "RO",
+   "code": "16000730",
+   "desc": "ACTIVATED CARBON FILTER (COMPAC)-SP",
+   "dp": 460,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p03",
+   "type": "RO",
+   "code": "16000604",
+   "desc": "RO MEMBRANE with HOUSING (SP)",
+   "dp": 2260,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p04",
+   "type": "RO",
+   "code": "16101227",
+   "desc": "Super Sediment Filter (SP)",
+   "dp": 550,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p05",
+   "type": "RO",
+   "code": "16105296",
+   "desc": "RO Membrane with Housing- HR",
+   "dp": 2430,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p06",
+   "type": "RO",
+   "code": "16000519",
+   "desc": "PRE FILTER",
+   "dp": 760,
+   "active": true,
+   "slabs": [
+    [
+     24,
+     50
+    ],
+    [
+     48,
+     100
+    ],
+    [
+     96,
+     160
+    ],
+    [
+     192,
+     260
+    ]
+   ]
+  },
+  {
+   "id": "p07",
+   "type": "RO",
+   "code": "16000275",
+   "desc": "Multilayer filter 10\"",
+   "dp": 310,
+   "active": true,
+   "slabs": [
+    [
+     36,
+     20
+    ],
+    [
+     72,
+     35
+    ],
+    [
+     144,
+     50
+    ],
+    [
+     288,
+     70
+    ]
+   ]
+  },
+  {
+   "id": "p08",
+   "type": "RO",
+   "code": "16000603",
+   "desc": "SPUN FILTER 10\" (SP)",
+   "dp": 200,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p09",
+   "type": "RO",
+   "code": "16000596",
+   "desc": "SFG MINERAL CARTRIDGE ",
+   "dp": 460,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p10",
+   "type": "RO",
+   "code": "16107191",
+   "desc": "ALKALINE CARTRIGE",
+   "dp": 420,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p11",
+   "type": "RO",
+   "code": "16102998",
+   "desc": "MINERAL CARTRIGE MINI",
+   "dp": 230,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p12",
+   "type": "RO",
+   "code": "16102831",
+   "desc": "COPPER CARTRIGE",
+   "dp": 350,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p13",
+   "type": "RO",
+   "code": "16000098",
+   "desc": "UF Membrane Mini",
+   "dp": 525,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p14",
+   "type": "RO",
+   "code": "16000602",
+   "desc": "SFG Anti Scalant Filter - SP",
+   "dp": 441,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p15",
+   "type": "RO",
+   "code": "16000325",
+   "desc": "FRT--450",
+   "dp": 140,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p16",
+   "type": "RO",
+   "code": "16000326",
+   "desc": "FRT-550",
+   "dp": 135,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p17",
+   "type": "RO",
+   "code": "16110494",
+   "desc": "AMC FILTER KIT RO + UF",
+   "dp": 3370,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p18",
+   "type": "RO",
+   "code": "16000045",
+   "desc": " Tap Assembly Pep",
+   "dp": 140,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p19",
+   "type": "RO",
+   "code": "16101640",
+   "desc": "FAUCET ASSEMBLY FOR BOLT",
+   "dp": 240,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p20",
+   "type": "RO",
+   "code": "16000020",
+   "desc": "TAP FOR ENVY",
+   "dp": 147,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p21",
+   "type": "RO",
+   "code": "16112892",
+   "desc": "TAP FOR ALLURA",
+   "dp": 180,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p22",
+   "type": "RO",
+   "code": "16000605",
+   "desc": "BOOSTER PUMP E-100 (SP)",
+   "dp": 2300,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p23",
+   "type": "RO",
+   "code": "16000130",
+   "desc": "BOOSTER PUMP E-50",
+   "dp": 2000,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p24",
+   "type": "RO",
+   "code": "16101347",
+   "desc": "DUAL MAGNETIC FLOAT SENSOR",
+   "dp": 329,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p25",
+   "type": "RO",
+   "code": "16101638",
+   "desc": "UV Led Module",
+   "dp": 660,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p26",
+   "type": "RO",
+   "code": "16000047",
+   "desc": "UV LAMP 4 WAT",
+   "dp": 290,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p27",
+   "type": "RO",
+   "code": "16106535",
+   "desc": "Magnetic float harness for zinger ",
+   "dp": 21,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p28",
+   "type": "RO",
+   "code": "16000144",
+   "desc": "SOLENOID VALVE 24V DC PUSHFIT-SP",
+   "dp": 290,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p29",
+   "type": "RO",
+   "code": "16000145",
+   "desc": "SOLENOID VALVE3/8",
+   "dp": 420,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p30",
+   "type": "RO",
+   "code": "16107899",
+   "desc": "PCB KIT FOR PLATINO+ COPPER B",
+   "dp": 3360,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p31",
+   "type": "RO",
+   "code": "16106246",
+   "desc": "Control PCB For Pep Star UV",
+   "dp": 540,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p32",
+   "type": "RO",
+   "code": "16101551",
+   "desc": "Wall Mount Clamp for PEP",
+   "dp": 40,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p33",
+   "type": "RO",
+   "code": "16106855",
+   "desc": "Control pcb for zinger M float (V4.3) ",
+   "dp": 1930,
+   "active": true,
+   "slabs": []
+  },
+  {
+   "id": "p34",
+   "type": "RO",
+   "code": "16113753",
+   "desc": "SMPS-1.5A Plug Type (MOD.)",
+   "dp": 730,
+   "active": true,
+   "slabs": []
+  }
+ ],
+ "dealers": [
+  {
+   "id": "d01",
+   "name": "ASTHA ENTERPRISES (1211203159)",
+   "city": "Raigarh",
+   "mobile": "7805922879, 7000780370",
+   "active": true
+  },
+  {
+   "id": "d02",
+   "name": "Brijesh Gupta (1211288536)",
+   "city": "Champa",
+   "mobile": "9026129901",
+   "active": true
+  },
+  {
+   "id": "d03",
+   "name": "GOLDEN ENTERPRISES (1210042809)",
+   "city": "Ambikapur",
+   "mobile": "9713999125",
+   "active": true
+  },
+  {
+   "id": "d04",
+   "name": "HARSH Enterprises (1211722603)",
+   "city": "Bilaspur",
+   "mobile": "8962337374",
+   "active": true
+  },
+  {
+   "id": "d05",
+   "name": "Prajapati Enterprises (1212177242)",
+   "city": "Raipur",
+   "mobile": "9630352226",
+   "active": true
+  },
+  {
+   "id": "d06",
+   "name": "Prakash Sales And Services (1212339385)",
+   "city": "Bilaspur",
+   "mobile": "9893066164",
+   "active": true
+  },
+  {
+   "id": "d07",
+   "name": "Rohit Kumar Kasera (1211313823)",
+   "city": "Pathalgaon",
+   "mobile": "7470503860",
+   "active": true
+  },
+  {
+   "id": "d08",
+   "name": "SUNIL KUMAR YADAW (1210945206)",
+   "city": "Baloda Bazar",
+   "mobile": "9669152921",
+   "active": true
+  },
+  {
+   "id": "d09",
+   "name": "V N SERVICES (1211576132)",
+   "city": "Bilaspur",
+   "mobile": "7000747469",
+   "active": true
+  },
+  {
+   "id": "d10",
+   "name": "Janvi Aqua Care (1210060420)",
+   "city": "Korba",
+   "mobile": "6263140095, 9691669661",
+   "active": true
+  },
+  {
+   "id": "d11",
+   "name": "Virendra Kumar Deep (1211494962)",
+   "city": "",
+   "mobile": "7509060963",
+   "active": true
+  },
+  {
+   "id": "d12",
+   "name": "Venkateswara Services (1212177927) (ASSP_DMT)",
+   "city": "Rajnandgaon",
+   "mobile": "9109931765",
+   "active": true
+  },
+  {
+   "id": "d13",
+   "name": "MITHUN PRAJAPATI (1210943923)",
+   "city": "Bhatagaon, Raipur",
+   "mobile": "9340767274",
+   "active": true
+  },
+  {
+   "id": "d14",
+   "name": "SHREE BALAJI RO SERVICE (1211494968)",
+   "city": "Kabirdham",
+   "mobile": "8815747749",
+   "active": true
+  },
+  {
+   "id": "d15",
+   "name": "Shree Shyam Water Filters (1212332860)",
+   "city": "Raipur",
+   "mobile": "9232081711",
+   "active": true
+  },
+  {
+   "id": "d16",
+   "name": "Ravi Shankar Dewagan (1211495199)",
+   "city": "Durg",
+   "mobile": "9754175590",
+   "active": true
+  },
+  {
+   "id": "d17",
+   "name": "Ganesh Enterprises(1210000572)",
+   "city": "Gadchiroli",
+   "mobile": "9657817752",
+   "active": true
+  },
+  {
+   "id": "d18",
+   "name": "Sai Service(1210001046)",
+   "city": "Chandrapur",
+   "mobile": "9579381875",
+   "active": true
+  },
+  {
+   "id": "d19",
+   "name": "Khmoeshwar Harinkhede(1210902500)",
+   "city": "Gondia",
+   "mobile": "9552894573",
+   "active": true
+  },
+  {
+   "id": "d20",
+   "name": "Ved Enterprises(1211502835)",
+   "city": "Nagpur",
+   "mobile": "7987956088",
+   "active": true
+  },
+  {
+   "id": "d21",
+   "name": "Genius Sales",
+   "city": "Nagpur",
+   "mobile": "8668544861",
+   "active": true
+  },
+  {
+   "id": "d22",
+   "name": "Sahil Enterpises",
+   "city": "Nagpur",
+   "mobile": "9579428913",
+   "active": true
+  },
+  {
+   "id": "d23",
+   "name": "Aqua Solutions",
+   "city": "Tumsar",
+   "mobile": "9373243780, 7363994499",
+   "active": true,
+   "pinHash": "R-lDGA-tTRMpSjxHXLHCZg:P4gAiqI_tC0ELnanYNWnzgTM_Qko_JEZwMl5O6yMiQY"
+  },
+  {
+   "id": "d24",
+   "name": "SS Enterprises",
+   "city": "Bhandara",
+   "mobile": "9637097024",
+   "active": true
+  },
+  {
+   "id": "d25",
+   "name": "PR Enterprises",
+   "city": "Wardha",
+   "mobile": "7058964112",
+   "active": true
+  },
+  {
+   "id": "d26",
+   "name": "Shri Ganesh Enterprises",
+   "city": "Allapalli",
+   "mobile": "8928857510",
+   "active": true
+  },
+  {
+   "id": "d27",
+   "name": "Shri Enterprises(1211011894)",
+   "city": "Chikali",
+   "mobile": "9503519726",
+   "active": true
+  },
+  {
+   "id": "d28",
+   "name": "Vinayak Enterprises(1211472318)",
+   "city": "Amravati",
+   "mobile": "7972400306",
+   "active": true
+  },
+  {
+   "id": "d29",
+   "name": "Amarnath Chauraisya(1211472315)",
+   "city": "Yavatmal",
+   "mobile": "9161543406",
+   "active": true
+  },
+  {
+   "id": "d30",
+   "name": "Yadav Enterprises(1211624345)",
+   "city": "Akola",
+   "mobile": "9623004947",
+   "active": true
+  }
+ ],
+ "pricesUpdatedAt": "2026-12-07T13:57:02.052Z",
+ "payment": {
+  "name": "Switch On Service",
+  "bank": "AU BANK",
+  "account": "2402236964119777",
+  "ifsc": "AUBL0002369",
+  "accountType": "Current Account",
+  "upi": "8149999981@okbizaxis"
+ }
+}
