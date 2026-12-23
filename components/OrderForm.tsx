@@ -106,7 +106,7 @@ export default function OrderForm({ products: P, dealers, business, waShow, pric
       setShot(null);
     }
     setPlaced(j);
-    setTimeout(() => document.getElementById("review")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    setTimeout(() => document.getElementById("sent")?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
   }
 
   /** WhatsApp links carry text only, so the order text gets the link(s) to the payment screenshot(s) added at the end. */
@@ -164,17 +164,6 @@ export default function OrderForm({ products: P, dealers, business, waShow, pric
       </section>
 
       <aside className="sum" id="review">
-        {placed && (
-          <div className="done" role="status">
-            <b>Order {placed.order.no} is placed.</b>
-            <p className="note" style={{ marginTop: 4 }}>Switchon has it now. Also send it on WhatsApp so it reaches the team at once.</p>
-            <a className="btn wa" href={waHref} target="_blank" rel="noopener">Send {placed.order.no} on WhatsApp</a>
-            {proofIds.length > 0 && <p className="note">A link to your payment screenshot is added to the WhatsApp message.</p>}
-            <PaymentDetails payment={payment} amount={placed.order.totals.grand} orderNo={placed.order.no} />
-            {shotMsg && <p className="msg">{shotMsg}</p>}
-            <ProofUpload key={placed.order.id} orderId={placed.order.id} token={token} proofs={placed.order.proofs} onAttached={(p) => setProofIds(p.map((x) => x.id))} />
-          </div>
-        )}
         <h2>Your order</h2>
         <div className="dealerpick">
         <label htmlFor="dealer">Your name (dealer / firm)</label>
@@ -218,6 +207,7 @@ export default function OrderForm({ products: P, dealers, business, waShow, pric
           <span className="s">Scheme savings</span><span className="s">{inr(t.dp - t.grand)}</span>
           <span className="g">Grand total</span><span className="g">{inr(t.grand)}</span>
         </div>
+        {!placed && (
         <div className="filepick">
           <label className="b sm" style={{ margin: 0 }}>
             <input type="file" accept="image/*" hidden onChange={(e) => { setShot(e.target.files?.[0] ?? null); e.target.value = ""; }} />
@@ -225,7 +215,20 @@ export default function OrderForm({ products: P, dealers, business, waShow, pric
           </label>
           {shot && <><span className="meta">{shot.name}</span><button type="button" className="b sm x" onClick={() => setShot(null)}>Remove</button></>}
         </div>
+        )}
         <div className="msg" role="alert">{err || (placed && !t.items ? "" : why)}</div>
+        {placed ? (
+          <div className="done" id="sent" role="status">
+            <b>Order {placed.order.no} is placed.</b>
+            <p className="note" style={{ marginTop: 4 }}>Switchon has it now. Also send it on WhatsApp so it reaches the team at once.</p>
+            <a className="btn wa" href={waHref} target="_blank" rel="noopener">Send {placed.order.no} on WhatsApp</a>
+            {proofIds.length > 0 && <p className="note">A link to your payment screenshot is added to the WhatsApp message.</p>}
+            <PaymentDetails payment={payment} amount={placed.order.totals.grand} orderNo={placed.order.no} />
+            {shotMsg && <p className="msg">{shotMsg}</p>}
+            <ProofUpload key={placed.order.id} orderId={placed.order.id} token={token} proofs={placed.order.proofs} onAttached={(p) => setProofIds(p.map((x) => x.id))} />
+          </div>
+        ) : (
+          <>
         <button className="btn wa" type="button" disabled={!!why || busy} onClick={place}>
           {busy ? "Placing order…" : "Place order"}
         </button>
@@ -239,6 +242,8 @@ export default function OrderForm({ products: P, dealers, business, waShow, pric
         >
           {armed ? "Tap again to clear everything" : "Clear all quantities"}
         </button>
+          </>
+        )}
         {!placed && <PaymentDetails payment={payment} amount={t.grand || undefined} />}
         <p className="note">
           The order is saved with {business} and you get an order number. Then send it on WhatsApp ({waShow}).

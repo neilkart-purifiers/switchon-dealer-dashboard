@@ -10,8 +10,6 @@ export default function PaymentDetails({ payment: p, amount, orderNo, className 
   const copy = async (label: string, v: string) => {
     try { await navigator.clipboard.writeText(v); setCopied(label); setTimeout(() => setCopied(""), 2000); } catch {}
   };
-  // only the UPI ID and name: no amount or note, because apps often block links that pre-fill an amount for a business account
-  const upiLink = p.upi ? "upi://pay?" + new URLSearchParams({ pa: p.upi, pn: p.name, cu: "INR" }).toString() : "";
   const rows: [string, string][] = [["Account name", p.name], ["Bank", p.bank], ["Account no.", p.account], ["IFSC", p.ifsc], ["Account type", p.accountType]];
   return (
     <>
@@ -33,12 +31,6 @@ export default function PaymentDetails({ payment: p, amount, orderNo, className 
               <span>UPI ID</span><b>{p.upi}</b>
               <button type="button" className="b sm" onClick={() => copy("upi", p.upi)}>{copied === "upi" ? "Copied" : "Copy"}</button>
             </div>
-          )}
-          {upiLink && (
-            <>
-              <a className="btn wa" href={upiLink}>Pay via UPI app</a>
-              <p className="note">Opens your UPI app with Switchon as the payee. Type the amount{amount ? <> (<b>{inr(amount)}</b>)</> : ""} and pay. If nothing opens, scan the scanner above or use the bank details.</p>
-            </>
           )}
           <h3>Bank transfer</h3>
           {rows.filter(([, v]) => v).map(([k, v]) => (
