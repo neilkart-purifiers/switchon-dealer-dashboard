@@ -1,17 +1,18 @@
 import { db } from "@/lib/store";
-import { dealerOrNull } from "@/lib/auth";
-import { body, fail, ok } from "@/lib/http";
+import { randomBytes } from "crypto";
+import { body, clientIp, fail, ok, rateLimited } from "@/lib/http";
 import { orderText, rateFor, round2, totalsOf, waLink } from "@/lib/pricing";
 import type { OrderItem } from "@/lib/types";
 
 /** A dealer places an order. Prices are always worked out here from the current price list, never taken from the phone. */
 export async function POST(req: Request) {
-  const dealer = await dealerOrNull();
-  if (!dealer) return fail(401, "Please log in again.");
-  const { items = [], expectedGrand } = await body<{ items: { code: string; qty: number }[]; expectedGrand: number }>(req);
+  if (rateLimited("order:" + clientIp(req), 10, 10 * 60_000)) return fail(429, "Too many orders from this phone. Please wait a few minutes.");
+  const { dealerId = "", items = [], expectedGrand } = await body<{ dealerId: string; items: { code: string; qty: number }[]; expectedGrand: number }>(req);
   if (!Array.isArray(items) || !items.length) return fail(400, "Add at least one item.");
 
   const cfg = await db().getConfig();
+  const dealer = cfg.dealers.find((d) => d.active && d.id === String(dealerId));
+  if (!dealer) return fail(400, "Select your name from the list.");
   const byCode = new Map(cfg.products.filter((p) => p.active).map((p) => [p.code, p]));
   const lines: OrderItem[] = [];
   const seen = new Set<string>();
@@ -40,6 +41,7 @@ export async function POST(req: Request) {
     items: lines,
     totals,
     priceDate: cfg.pricesUpdatedAt,
+    proofToken: randomBytes(16).toString("hex"),
   });
   return ok({ order, whatsapp: waLink(cfg.wa, orderText(order, cfg.business)) });
 }

@@ -26,8 +26,8 @@ export async function shrinkImage(file: File): Promise<Blob> {
   return out;
 }
 
-export async function uploadImage(url: string, file: File | Blob): Promise<{ ok: boolean; data: any }> {
-  const r = await fetch(url, { method: "POST", headers: { "content-type": file.type || "image/jpeg" }, body: file }).catch(() => null);
+export async function uploadImage(url: string, file: File | Blob, token?: string): Promise<{ ok: boolean; data: any }> {
+  const r = await fetch(url, { method: "POST", headers: { "content-type": file.type || "image/jpeg", ...(token ? { "x-order-token": token } : {}) }, body: file }).catch(() => null);
   const data = r ? await r.json().catch(() => ({})) : { error: "Could not reach the server. Check your internet." };
   return { ok: !!r?.ok, data };
 }

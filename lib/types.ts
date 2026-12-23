@@ -67,6 +67,7 @@ export interface Order {
   totals: Totals;
   priceDate?: string;
   proofs?: { id: string; at: string }[]; // payment screenshots the dealer attached
+  proofToken?: string; // secret kept by the phone that placed the order; needed to attach screenshots
 }
 
 export interface StoredFile {

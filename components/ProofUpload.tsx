@@ -2,8 +2,8 @@
 import { useState } from "react";
 import { shrinkImage, uploadImage } from "@/lib/image";
 
-/** Optional payment screenshot for an order that is already placed. */
-export default function ProofUpload({ orderId, proofs: initial = [], onAttached }: { orderId: number; proofs?: { id: string; at: string }[]; onAttached?: (proofs: { id: string; at: string }[]) => void }) {
+/** Optional payment screenshot for an order that is already placed (needs the order's private token). */
+export default function ProofUpload({ orderId, token, proofs: initial = [], onAttached }: { orderId: number; token?: string; proofs?: { id: string; at: string }[]; onAttached?: (proofs: { id: string; at: string }[]) => void }) {
   const [proofs, setProofs] = useState(initial);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -15,7 +15,7 @@ export default function ProofUpload({ orderId, proofs: initial = [], onAttached 
     setMsg("Uploading…");
     try {
       const small = await shrinkImage(f);
-      const r = await uploadImage(`/api/orders/${orderId}/proof`, small);
+      const r = await uploadImage(`/api/orders/${orderId}/proof`, small, token);
       if (r.ok) { setProofs(r.data.order.proofs || []); onAttached?.(r.data.order.proofs || []); setMsg("Screenshot attached. Switchon can see it now."); }
       else setMsg(r.data.error || "Not attached. Try again.");
     } catch (err) {
@@ -25,15 +25,9 @@ export default function ProofUpload({ orderId, proofs: initial = [], onAttached 
   }
   return (
     <div className="proof">
-      {proofs.length > 0 && (
-        <div className="thumbs">
-          {proofs.map((p) => (
-            <a key={p.id} href={"/api/files/" + p.id} target="_blank" rel="noopener"><img src={"/api/files/" + p.id} alt="Payment screenshot" /></a>
-          ))}
-        </div>
-      )}
+      {proofs.length > 0 && <p className="note">✓ {proofs.length} payment screenshot{proofs.length > 1 ? "s" : ""} attached</p>}
       <label className={"b" + (busy ? " dis" : "")} style={{ margin: 0 }}>
-        <input type="file" accept="image/*" hidden disabled={busy} onChange={pick} />
+        <input type="file" accept="image/*" hidden disabled={busy || !token} onChange={pick} />
         {proofs.length ? "Attach another screenshot" : "Attach payment screenshot (optional)"}
       </label>
       {msg && <p className="note" role="status">{msg}</p>}

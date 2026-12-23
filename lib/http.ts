@@ -23,3 +23,15 @@ export function noteFailure(key: string) {
   else t.n++;
 }
 export const clearFailures = (key: string) => tries.delete(key);
+
+/** Simple per-server-instance rate limit (a speed bump against spam on the open order page). */
+const hits = new Map<string, number[]>();
+export function rateLimited(key: string, max: number, windowMs: number) {
+  const now = Date.now();
+  const recent = (hits.get(key) ?? []).filter((t) => t > now - windowMs);
+  if (recent.length >= max) { hits.set(key, recent); return true; }
+  recent.push(now);
+  hits.set(key, recent);
+  return false;
+}
+export const clientIp = (req: Request) => (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "local";

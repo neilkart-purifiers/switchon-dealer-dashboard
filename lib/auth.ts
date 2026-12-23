@@ -4,13 +4,12 @@ import { redirect } from "next/navigation";
 import { randomBytes, scrypt as _scrypt, timingSafeEqual, createHmac } from "crypto";
 import { promisify } from "util";
 import { db } from "./store";
-import type { Dealer } from "./types";
 
 const scrypt = promisify(_scrypt) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
 const COOKIE = "sw_session";
 const DAY = 24 * 3600;
 
-type Session = { role: "admin"; exp: number } | { role: "dealer"; id: string; exp: number; pv: string };
+type Session = { role: "admin"; exp: number };
 
 function secret() {
   const s = process.env.SESSION_SECRET;
@@ -55,7 +54,7 @@ export async function getSession() {
   return decode((await cookies()).get(COOKIE)?.value);
 }
 
-/* PINs are stored hashed. `pv` (pin version) in the cookie logs a dealer out when the owner resets the PIN. */
+/* Password hashing (scrypt) for the admin login. */
 export async function hashPin(pin: string) {
   const salt = randomBytes(16);
   return salt.toString("base64url") + ":" + (await scrypt(pin, salt, 32)).toString("base64url");
@@ -67,7 +66,6 @@ export async function checkPin(pin: string, hash?: string) {
   const want = Buffer.from(h, "base64url");
   return got.length === want.length && timingSafeEqual(got, want);
 }
-export const pinVersion = (hash?: string) => (hash ? hash.slice(0, 8) : "");
 
 /** Admin login. With Postgres the password hash lives in app_admins (created from ADMIN_PASSWORD on first login); otherwise ADMIN_PASSWORD is compared directly. */
 export async function checkAdminPassword(pw: string) {
@@ -94,23 +92,4 @@ export async function adminOrNull() {
 }
 export async function requireAdminPage() {
   if (!(await adminOrNull())) redirect("/admin/login");
-}
-export async function dealerOrNull(): Promise<Dealer | null> {
-  const s = await getSession();
-  if (s?.role !== "dealer") return null;
-  const d = (await db().getConfig()).dealers.find((x) => x.id === s.id);
-  if (!d || !d.active || pinVersion(d.pinHash) !== s.pv) return null;
-  return d;
-}
-export async function requireDealerPage(): Promise<Dealer> {
-  const d = await dealerOrNull();
-  if (!d) redirect("/login");
-  return d;
-}
-
-/** Matches a typed mobile number against a dealer's listed numbers (last 10 digits). */
-export function mobileMatches(listed: string, typed: string) {
-  const t = typed.replace(/\D/g, "").slice(-10);
-  if (t.length !== 10) return false;
-  return listed.split(/[,/]/).some((m) => m.replace(/\D/g, "").slice(-10) === t);
 }

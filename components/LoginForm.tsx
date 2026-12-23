@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function LoginForm({ kind }: { kind: "dealer" | "admin" }) {
+export default function LoginForm({ kind }: { kind: "admin" }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -28,19 +28,8 @@ export default function LoginForm({ kind }: { kind: "dealer" | "admin" }) {
 
   return (
     <form className="f" onSubmit={submit}>
-      {kind === "dealer" ? (
-        <>
-          <label htmlFor="mobile">Mobile number</label>
-          <input id="mobile" name="mobile" inputMode="tel" autoComplete="tel" required placeholder="10-digit mobile" />
-          <label htmlFor="pin">PIN</label>
-          <input id="pin" name="pin" type="password" inputMode="numeric" autoComplete="current-password" required pattern="[0-9]{4,6}" placeholder="4-6 digits from Switchon" />
-        </>
-      ) : (
-        <>
-          <label htmlFor="password">Admin password</label>
-          <input id="password" name="password" type="password" autoComplete="current-password" required />
-        </>
-      )}
+      <label htmlFor="password">Admin password</label>
+      <input id="password" name="password" type="password" autoComplete="current-password" required />
       <div className="msg" role="alert">{err}</div>
       <button className="btn pri" disabled={busy}>{busy ? "Checking…" : "Log in"}</button>
     </form>

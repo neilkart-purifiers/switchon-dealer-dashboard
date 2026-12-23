@@ -1,15 +1,11 @@
 import Brand from "@/components/Brand";
-import NavLinks from "@/components/NavLinks";
-import { requireDealerPage } from "@/lib/auth";
 
-export default async function DealerLayout({ children }: { children: React.ReactNode }) {
-  const d = await requireDealerPage();
+export default function DealerLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <header className="top">
         <div className="row">
-          <Brand sub={<>{d.name}{d.city ? " · " + d.city : ""}</>} />
-          <NavLinks links={[["/order", "New order"], ["/orders", "My orders"]]} logout="/api/auth/logout" />
+          <Brand sub="Enter quantities with + and −. Scheme rates apply automatically. Then send the order on WhatsApp." />
         </div>
       </header>
       {children}

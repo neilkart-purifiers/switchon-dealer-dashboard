@@ -1,8 +1,11 @@
-import type { Config, Dealer } from "./types";
+import type { Config, Dealer, Order } from "./types";
 
-/** Dealer without the PIN hash, for the admin screen. */
-export const publicDealer = ({ pinHash, ...d }: Dealer) => ({ ...d, hasPin: !!pinHash });
+/** Dealer without the (unused) PIN hash. */
+export const publicDealer = ({ pinHash, ...d }: Dealer) => d;
 export type AdminDealer = ReturnType<typeof publicDealer>;
+
+/** An order without its private upload token (the token is only given to the phone that placed it). */
+export const publicOrder = ({ proofToken, ...o }: Order) => o;
 
 
 

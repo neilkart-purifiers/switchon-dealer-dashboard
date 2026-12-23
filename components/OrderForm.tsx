@@ -10,9 +10,9 @@ import ProofUpload from "./ProofUpload";
 
 import { DRAFT_KEY } from "@/lib/draft";
 
-type Props = { products: PublicProduct[]; business: string; waShow: string; priceDate: string; payment: PaymentView };
+type Props = { products: PublicProduct[]; dealers: { id: string; name: string; city: string }[]; business: string; waShow: string; priceDate: string; payment: PaymentView };
 
-export default function OrderForm({ products: P, business, waShow, priceDate, payment }: Props) {
+export default function OrderForm({ products: P, dealers, business, waShow, priceDate, payment }: Props) {
   const [shot, setShot] = useState<File | null>(null); // optional payment screenshot chosen before placing
   const [shotMsg, setShotMsg] = useState("");
   const router = useRouter();
@@ -22,6 +22,8 @@ export default function OrderForm({ products: P, business, waShow, priceDate, pa
   const [err, setErr] = useState("");
   const [placed, setPlaced] = useState<{ order: Order; whatsapp: string } | null>(null);
   const [armed, setArmed] = useState(false);
+  const [dealerId, setDealerId] = useState("");
+  const [token, setToken] = useState(""); // private key for attaching screenshots to the order just placed
   const [proofIds, setProofIds] = useState<string[]>([]); // screenshots attached to the placed order
   const loaded = useRef(false);
 
@@ -34,8 +36,12 @@ export default function OrderForm({ products: P, business, waShow, priceDate, pa
         setQ(Object.fromEntries(Object.entries(s).filter(([c, n]) => codes.has(c) && Number.isInteger(n) && (n as number) > 0)) as Record<string, number>);
       }
     } catch {}
+    try {
+      const d = localStorage.getItem("swDealer1");
+      if (d && dealers.some((x) => x.id === d)) setDealerId(d);
+    } catch {}
     loaded.current = true;
-  }, [P]);
+  }, [P, dealers]);
   useEffect(() => {
     if (!loaded.current) return;
     try { localStorage.setItem(DRAFT_KEY, JSON.stringify(q)); } catch {}
@@ -47,7 +53,7 @@ export default function OrderForm({ products: P, business, waShow, priceDate, pa
   );
   const t = totalsOf(lines);
   const hasBad = Object.keys(bad).length > 0;
-  const why = hasBad ? "Fix the red quantity: whole numbers only." : !t.items ? "Add at least one item." : "";
+  const why = hasBad ? "Fix the red quantity: whole numbers only." : !dealerId ? "Select your name." : !t.items ? "Add at least one item." : "";
 
   const setQty = (code: string, n: number) => {
     setQ((o) => ({ ...o, [code]: Math.max(0, Math.min(99999, n)) }));
@@ -68,23 +74,23 @@ export default function OrderForm({ products: P, business, waShow, priceDate, pa
     const r = await fetch("/api/orders", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ items: lines.map((l) => ({ code: l.code, qty: l.qty })), expectedGrand: t.grand }),
+      body: JSON.stringify({ dealerId, items: lines.map((l) => ({ code: l.code, qty: l.qty })), expectedGrand: t.grand }),
     }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
     setBusy(false);
     if (!r) return setErr("Could not reach the server. Check your internet and try again. Your quantities are kept.");
-    if (r.status === 401) return router.replace("/login");
     if (!r.ok) {
       setErr(j.error || "The order was not placed. Try again.");
       if (j.reload) router.refresh();
       return;
     }
     setQ({});
+    setToken(j.order.proofToken || "");
     if (shot) {
       // the order is already saved; a failed screenshot upload never undoes it
       try {
         const small = await shrinkImage(shot);
-        const u = await uploadImage(`/api/orders/${j.order.id}/proof`, small);
+        const u = await uploadImage(`/api/orders/${j.order.id}/proof`, small, j.order.proofToken);
         if (u.ok) { j.order = u.data.order; setProofIds(j.order.proofs.map((p: { id: string }) => p.id)); }
         setShotMsg(u.ok ? "" : "The order is placed, but the screenshot did not upload. Attach it again below.");
       } catch {
@@ -103,7 +109,8 @@ export default function OrderForm({ products: P, business, waShow, priceDate, pa
     if (!ids.length) return placed.whatsapp;
     const u = new URL(placed.whatsapp);
     const links = ids.map((id) => `${window.location.origin}/api/files/${id}`).join("\n");
-    u.searchParams.set("text", (u.searchParams.get("text") ?? "") + `\n\nPayment screenshot:\n${links}`);
+    const who = dealers.find((d) => d.id === dealerId)?.name;
+    u.searchParams.set("text", (u.searchParams.get("text") ?? "") + `\n\nPayment screenshot${who ? " (" + who + ")" : ""}:\n${links}`);
     return u.toString();
   })();
 
@@ -158,10 +165,22 @@ export default function OrderForm({ products: P, business, waShow, priceDate, pa
             {proofIds.length > 0 && <p className="note">A link to your payment screenshot is added to the WhatsApp message.</p>}
             <PaymentDetails payment={payment} amount={placed.order.totals.grand} orderNo={placed.order.no} />
             {shotMsg && <p className="msg">{shotMsg}</p>}
-            <ProofUpload key={placed.order.id} orderId={placed.order.id} proofs={placed.order.proofs} onAttached={(p) => setProofIds(p.map((x) => x.id))} />
+            <ProofUpload key={placed.order.id} orderId={placed.order.id} token={token} proofs={placed.order.proofs} onAttached={(p) => setProofIds(p.map((x) => x.id))} />
           </div>
         )}
         <h2>Your order</h2>
+        <div className="dealerpick">
+        <label htmlFor="dealer">Your name (dealer / firm)</label>
+        <select
+          id="dealer"
+          className={"in" + (dealerId ? "" : " need")}
+          value={dealerId}
+          onChange={(e) => { setDealerId(e.target.value); setPlaced(null); try { localStorage.setItem("swDealer1", e.target.value); } catch {} }}
+        >
+          <option value="">Select your name</option>
+          {dealers.map((d) => <option key={d.id} value={d.id}>{d.name}{d.city ? " - " + d.city : ""}</option>)}
+        </select>
+        </div>
         {lines.length ? (
           <table className="rows"><tbody>
             {lines.map((l) => (
