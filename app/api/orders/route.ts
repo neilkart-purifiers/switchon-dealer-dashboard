@@ -2,16 +2,33 @@ import { db } from "@/lib/store";
 import { randomBytes } from "crypto";
 import { body, clientIp, fail, ok, rateLimited } from "@/lib/http";
 import { orderText, rateFor, round2, totalsOf, waLink } from "@/lib/pricing";
-import type { OrderItem } from "@/lib/types";
+import type { Dealer, OrderItem } from "@/lib/types";
 
 /** A dealer places an order. Prices are always worked out here from the current price list, never taken from the phone. */
 export async function POST(req: Request) {
   if (rateLimited("order:" + clientIp(req), 10, 10 * 60_000)) return fail(429, "Too many orders from this phone. Please wait a few minutes.");
-  const { dealerId = "", items = [], expectedGrand } = await body<{ dealerId: string; items: { code: string; qty: number }[]; expectedGrand: number }>(req);
+  const { dealerId = "", newDealer, items = [], expectedGrand } = await body<{ dealerId: string; newDealer: { name: string; mobile: string; city?: string }; items: { code: string; qty: number }[]; expectedGrand: number }>(req);
   if (!Array.isArray(items) || !items.length) return fail(400, "Add at least one item.");
 
   const cfg = await db().getConfig();
-  const dealer = cfg.dealers.find((d) => d.active && d.id === String(dealerId));
+  let dealer: Dealer | undefined = dealerId ? cfg.dealers.find((d) => d.active && d.id === String(dealerId)) : undefined;
+  let create = false; // "My name is not on the list": the dealer is added to the owner's list (hidden until approved) once the order is valid
+  if (!dealer && newDealer) {
+    const name = String(newDealer.name ?? "").replace(/\s+/g, " ").trim();
+    const city = String(newDealer.city ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
+    const digits = String(newDealer.mobile ?? "").replace(/\D/g, "").slice(-10);
+    if (name.length < 2 || name.length > 80) return fail(400, "Enter your name.");
+    if (digits.length !== 10) return fail(400, "Enter a 10-digit mobile number.");
+    const same = cfg.dealers.find((d) => d.mobile.split(/[,/]/).some((m) => m.replace(/\D/g, "").slice(-10) === digits));
+    if (same) {
+      if (!same.active && !same.pending) return fail(403, "This number is not active. Please contact Switchon.");
+      dealer = same; // already known: no duplicate
+    } else {
+      if (rateLimited("newdealer:" + clientIp(req), 3, 60 * 60_000)) return fail(429, "Too many new names from this phone. Please contact Switchon.");
+      dealer = { id: "d" + Date.now().toString(36) + randomBytes(2).toString("hex"), name, city, mobile: digits, active: false, pending: true };
+      create = true;
+    }
+  }
   if (!dealer) return fail(400, "Select your name from the list.");
   const byCode = new Map(cfg.products.filter((p) => p.active).map((p) => [p.code, p]));
   const lines: OrderItem[] = [];
@@ -34,10 +51,11 @@ export async function POST(req: Request) {
   if (typeof expectedGrand === "number" && round2(expectedGrand) !== totals.grand)
     return fail(409, "Prices changed while you were ordering. The page will reload with the new prices; check your order and send again.", { reload: true });
 
+  if (create) await db().addDealer(dealer);
   const order = await db().addOrder({
     createdAt: new Date().toISOString(),
     status: "new",
-    dealer: { id: dealer.id, name: dealer.name, city: dealer.city, mobile: dealer.mobile },
+    dealer: { id: dealer.id, name: dealer.name, city: dealer.city, mobile: dealer.mobile, ...(dealer.pending ? { isNew: true } : {}) },
     items: lines,
     totals,
     priceDate: cfg.pricesUpdatedAt,

@@ -17,6 +17,7 @@ export interface Dealer {
   city: string;
   mobile: string; // one or more numbers, comma separated
   active: boolean;
+  pending?: boolean; // added by the dealer from the order page; hidden from the list until the owner ticks Active
   pinHash?: string;
 }
 
@@ -62,7 +63,7 @@ export interface Order {
   no: string;
   createdAt: string;
   status: OrderStatus;
-  dealer: { id: string; name: string; city: string; mobile: string };
+  dealer: { id: string; name: string; city: string; mobile: string; isNew?: boolean };
   items: OrderItem[];
   totals: Totals;
   priceDate?: string;

@@ -10,6 +10,7 @@ import ProofUpload from "./ProofUpload";
 
 import { DRAFT_KEY } from "@/lib/draft";
 
+const NEW_DEALER = "__new";
 type Props = { products: PublicProduct[]; dealers: { id: string; name: string; city: string }[]; business: string; waShow: string; priceDate: string; payment: PaymentView };
 
 export default function OrderForm({ products: P, dealers, business, waShow, priceDate, payment }: Props) {
@@ -22,7 +23,8 @@ export default function OrderForm({ products: P, dealers, business, waShow, pric
   const [err, setErr] = useState("");
   const [placed, setPlaced] = useState<{ order: Order; whatsapp: string } | null>(null);
   const [armed, setArmed] = useState(false);
-  const [dealerId, setDealerId] = useState("");
+  const [dealerId, setDealerId] = useState(""); // a dealer id, "" (nothing chosen) or NEW_DEALER
+  const [nd, setNd] = useState({ name: "", mobile: "", city: "" }); // details typed by a dealer who is not on the list
   const [token, setToken] = useState(""); // private key for attaching screenshots to the order just placed
   const [proofIds, setProofIds] = useState<string[]>([]); // screenshots attached to the placed order
   const loaded = useRef(false);
@@ -38,7 +40,10 @@ export default function OrderForm({ products: P, dealers, business, waShow, pric
     } catch {}
     try {
       const d = localStorage.getItem("swDealer1");
-      if (d && dealers.some((x) => x.id === d)) setDealerId(d);
+      if (d === NEW_DEALER) {
+        const saved = JSON.parse(localStorage.getItem("swNewDealer1") || "null");
+        if (saved && typeof saved === "object") { setNd({ name: String(saved.name ?? ""), mobile: String(saved.mobile ?? ""), city: String(saved.city ?? "") }); setDealerId(NEW_DEALER); }
+      } else if (d && dealers.some((x) => x.id === d)) setDealerId(d);
     } catch {}
     loaded.current = true;
   }, [P, dealers]);
@@ -53,7 +58,8 @@ export default function OrderForm({ products: P, dealers, business, waShow, pric
   );
   const t = totalsOf(lines);
   const hasBad = Object.keys(bad).length > 0;
-  const why = hasBad ? "Fix the red quantity: whole numbers only." : !dealerId ? "Select your name." : !t.items ? "Add at least one item." : "";
+  const newName = dealerId === NEW_DEALER;
+  const why = hasBad ? "Fix the red quantity: whole numbers only." : !dealerId ? "Select your name." : newName && nd.name.trim().length < 2 ? "Enter your name." : newName && nd.mobile.replace(/\D/g, "").length < 10 ? "Enter a 10-digit mobile number." : !t.items ? "Add at least one item." : "";
 
   const setQty = (code: string, n: number) => {
     setQ((o) => ({ ...o, [code]: Math.max(0, Math.min(99999, n)) }));
@@ -74,7 +80,7 @@ export default function OrderForm({ products: P, dealers, business, waShow, pric
     const r = await fetch("/api/orders", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ dealerId, items: lines.map((l) => ({ code: l.code, qty: l.qty })), expectedGrand: t.grand }),
+      body: JSON.stringify({ ...(newName ? { newDealer: nd } : { dealerId }), items: lines.map((l) => ({ code: l.code, qty: l.qty })), expectedGrand: t.grand }),
     }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
     setBusy(false);
@@ -84,6 +90,7 @@ export default function OrderForm({ products: P, dealers, business, waShow, pric
       if (j.reload) router.refresh();
       return;
     }
+    if (newName) { try { localStorage.setItem("swNewDealer1", JSON.stringify(nd)); } catch {} }
     setQ({});
     setToken(j.order.proofToken || "");
     if (shot) {
@@ -109,7 +116,7 @@ export default function OrderForm({ products: P, dealers, business, waShow, pric
     if (!ids.length) return placed.whatsapp;
     const u = new URL(placed.whatsapp);
     const links = ids.map((id) => `${window.location.origin}/api/files/${id}`).join("\n");
-    const who = dealers.find((d) => d.id === dealerId)?.name;
+    const who = newName ? nd.name.trim() : dealers.find((d) => d.id === dealerId)?.name;
     u.searchParams.set("text", (u.searchParams.get("text") ?? "") + `\n\nPayment screenshot${who ? " (" + who + ")" : ""}:\n${links}`);
     return u.toString();
   })();
@@ -179,7 +186,19 @@ export default function OrderForm({ products: P, dealers, business, waShow, pric
         >
           <option value="">Select your name</option>
           {dealers.map((d) => <option key={d.id} value={d.id}>{d.name}{d.city ? " - " + d.city : ""}</option>)}
+          <option value={NEW_DEALER}>My name is not on the list</option>
         </select>
+        {newName && (
+          <div className="newdealer">
+            <label htmlFor="nd-name">Enter your name (dealer / firm)</label>
+            <input id="nd-name" className="in" autoComplete="organization" maxLength={80} value={nd.name} onChange={(e) => setNd({ ...nd, name: e.target.value })} />
+            <label htmlFor="nd-mobile">Mobile number</label>
+            <input id="nd-mobile" className="in" type="tel" inputMode="numeric" autoComplete="tel" maxLength={14} placeholder="10-digit mobile" value={nd.mobile} onChange={(e) => setNd({ ...nd, mobile: e.target.value })} />
+            <label htmlFor="nd-city">City (optional)</label>
+            <input id="nd-city" className="in" autoComplete="address-level2" maxLength={60} value={nd.city} onChange={(e) => setNd({ ...nd, city: e.target.value })} />
+            <p className="note">Switchon will add you to the dealer list.</p>
+          </div>
+        )}
         </div>
         {lines.length ? (
           <table className="rows"><tbody>

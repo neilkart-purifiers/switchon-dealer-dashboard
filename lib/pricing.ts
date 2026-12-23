@@ -53,7 +53,7 @@ export const fmtDateTime = (iso?: string) =>
 export function orderText(o: Pick<Order, "no" | "createdAt" | "dealer" | "items" | "totals" | "priceDate">, business: string) {
   const L = [
     `*LIVPURE SF ORDER ${o.no} - ${business.toUpperCase()}*`,
-    "*Dealer: " + o.dealer.name + "*",
+    "*Dealer: " + o.dealer.name + "*" + (o.dealer.isNew ? " (NEW DEALER - not on list yet)" : ""),
     ...(o.dealer.city ? ["City: " + o.dealer.city] : []),
     ...(o.dealer.mobile ? ["Mobile: " + o.dealer.mobile] : []),
     "Date: " + fmtDate(o.createdAt),

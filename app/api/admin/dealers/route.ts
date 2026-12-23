@@ -18,6 +18,7 @@ export async function PUT(req: Request) {
       city: String(d.city ?? "").trim(),
       mobile: String(d.mobile ?? "").trim(),
       active: d.active !== false,
+      pending: d.active !== false ? undefined : d.pending || undefined, // ticking Active approves a new dealer
       pinHash: old.get(d.id)?.pinHash, // PINs only change through the PIN button
     }));
   await db().saveConfig(cfg);

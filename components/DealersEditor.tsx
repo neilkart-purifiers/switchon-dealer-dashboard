@@ -24,7 +24,7 @@ export default function DealersEditor({ initial }: { initial: AdminDealer[]; bus
     <main className="wrap padbar">
       <h2>Dealers</h2>
       <p className="hint">
-        These names appear in the “Select your name” list on the order page, sorted A to Z. Untick “Active” to hide a dealer from the list.
+        These names appear in the “Select your name” list on the order page, sorted A to Z. Untick “Active” to hide a dealer from the list. Dealers who pick “My name is not on the list” are added here as <b>New</b> and stay hidden until you tick Active.
       </p>
       <div className="panel scroll">
         <table className="t dl">
@@ -32,7 +32,7 @@ export default function DealersEditor({ initial }: { initial: AdminDealer[]; bus
           <tbody>
             {rows.map((d, i) => (
               <tr key={d.id || "new" + i}>
-                <td className="full"><input aria-label="Dealer name" value={d.name} onChange={(e) => edit(i, { name: e.target.value })} /></td>
+                <td className="full"><input aria-label="Dealer name" value={d.name} onChange={(e) => edit(i, { name: e.target.value })} />{d.pending && !d.active && <span className="meta"><b>New: added from the order page.</b> Tick Active and Save to show this name in the list.</span>}</td>
                 <td><input aria-label="City" value={d.city} onChange={(e) => edit(i, { city: e.target.value })} /></td>
                 <td><input aria-label="Mobile" inputMode="tel" value={d.mobile} onChange={(e) => edit(i, { mobile: e.target.value })} /></td>
                 <td><label style={{ margin: 0, display: "flex", gap: 6, alignItems: "center" }}><input type="checkbox" style={{ width: "auto" }} checked={d.active} onChange={(e) => edit(i, { active: e.target.checked })} /> Active</label></td>

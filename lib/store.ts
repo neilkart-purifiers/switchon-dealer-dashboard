@@ -4,7 +4,7 @@ import path from "path";
 import postgres from "postgres";
 import seed from "./seed.json";
 import { randomUUID } from "crypto";
-import type { Config, Order, OrderStatus, Slab, StoredFile } from "./types";
+import type { Config, Dealer, Order, OrderStatus, Slab, StoredFile } from "./types";
 
 /**
  * Storage. With DATABASE_URL set, data lives in Postgres (tables for settings, dealers, products, slabs, admins, orders and files, created on first use).
@@ -13,6 +13,7 @@ import type { Config, Order, OrderStatus, Slab, StoredFile } from "./types";
 interface Store {
   getConfig(): Promise<Config>;
   saveConfig(c: Config): Promise<void>;
+  addDealer(d: Dealer): Promise<void>;
   /** Admin logins (Postgres only; the local file store falls back to ADMIN_PASSWORD). */
   getAdmin(username: string): Promise<{ passwordHash: string } | null>;
   createAdmin(username: string, passwordHash: string): Promise<void>;
@@ -45,6 +46,7 @@ const SCHEMA = [
     id text primary key, name text not null, city text not null default '', mobile text not null default '',
     active boolean not null default true, pin_hash text, sort_order int not null default 0,
     created_at timestamptz not null default now(), updated_at timestamptz not null default now())`,
+  `alter table app_dealers add column if not exists pending boolean not null default false`,
   `create table if not exists app_products (
     id text primary key, type text not null, code text not null, description text not null,
     dp numeric(12,2) not null, active boolean not null default true, sort_order int not null default 0,
@@ -70,10 +72,10 @@ async function writeConfig(q: postgres.Sql, c: Config) {
       pay_name = excluded.pay_name, pay_bank = excluded.pay_bank, pay_account = excluded.pay_account, pay_ifsc = excluded.pay_ifsc,
       pay_account_type = excluded.pay_account_type, pay_upi = excluded.pay_upi, qr_id = excluded.qr_id, updated_at = now()`;
 
-  const dealers = c.dealers.map((d, i) => ({ id: d.id, name: d.name, city: d.city ?? "", mobile: d.mobile ?? "", active: d.active, pin_hash: d.pinHash ?? null, sort_order: i }));
+  const dealers = c.dealers.map((d, i) => ({ id: d.id, name: d.name, city: d.city ?? "", mobile: d.mobile ?? "", active: d.active, pending: !!d.pending, pin_hash: d.pinHash ?? null, sort_order: i }));
   if (dealers.length)
     await q`insert into app_dealers ${q(dealers)} on conflict (id) do update set name = excluded.name, city = excluded.city, mobile = excluded.mobile,
-      active = excluded.active, pin_hash = excluded.pin_hash, sort_order = excluded.sort_order, updated_at = now()`;
+      active = excluded.active, pending = excluded.pending, pin_hash = excluded.pin_hash, sort_order = excluded.sort_order, updated_at = now()`;
   await q`delete from app_dealers where not (id = any(${dealers.map((d) => d.id)}::text[]))`;
 
   const products = c.products.map((x, i) => ({ id: x.id, type: x.type, code: x.code, description: x.desc, dp: x.dp, active: x.active, sort_order: i }));
@@ -127,13 +129,18 @@ function pgStore(url: string): Store {
         business: s.business,
         pricesUpdatedAt: s.prices_updated_at ? new Date(s.prices_updated_at).toISOString() : undefined,
         payment: { name: s.pay_name, bank: s.pay_bank, account: s.pay_account, ifsc: s.pay_ifsc, accountType: s.pay_account_type, upi: s.pay_upi ?? "", qrId: s.qr_id ?? undefined },
-        dealers: dealers.map((d) => ({ id: d.id, name: d.name, city: d.city, mobile: d.mobile, active: d.active, pinHash: d.pin_hash ?? undefined })),
+        dealers: dealers.map((d) => ({ id: d.id, name: d.name, city: d.city, mobile: d.mobile, active: d.active, pending: d.pending || undefined, pinHash: d.pin_hash ?? undefined })),
         products: products.map((x) => ({ id: x.id, type: x.type, code: x.code, desc: x.description, dp: Number(x.dp), active: x.active, slabs: by.get(x.id) ?? [] })),
       };
     },
     async saveConfig(c) {
       await ready;
       await sql.begin((tx) => writeConfig(tx as unknown as postgres.Sql, c));
+    },
+    async addDealer(d) {
+      await ready;
+      await sql`insert into app_dealers (id, name, city, mobile, active, pending, sort_order)
+        values (${d.id}, ${d.name}, ${d.city}, ${d.mobile}, ${d.active}, ${!!d.pending}, (select coalesce(max(sort_order), 0) + 1 from app_dealers))`;
     },
     async getAdmin(username) {
       await ready;
@@ -231,6 +238,7 @@ function fileStore(): Store {
       return normalise((await read()).config);
     },
     saveConfig: (c) => update((db) => void (db.config = c)),
+    addDealer: (d) => update((db) => void db.config.dealers.push(d)),
     getAdmin: async () => null,
     createAdmin: async () => {},
     touchAdmin: async () => {},
