@@ -226,11 +226,6 @@ export default function OrderForm({ products: P, dealers, business, waShow, pric
           {priceDate && <> Price list of {priceDate}.</>} Switchon checks rates before confirming the order.
         </p>
       </aside>
-
-      <div className="bar">
-        <div><b>{inr(t.grand)}</b><small>{t.items ? `${t.items} items, ${t.pcs} pcs · save ${inr(t.dp - t.grand)}` : placed ? `Order ${placed.order.no} placed` : "No items yet"}</small></div>
-        <a href="#review">{placed ? "Send on WhatsApp" : "Review & place"}</a>
-      </div>
     </main>
   );
 }

@@ -10,9 +10,14 @@ export default function PaymentDetails({ payment: p, amount, orderNo, className 
   const copy = async (label: string, v: string) => {
     try { await navigator.clipboard.writeText(v); setCopied(label); setTimeout(() => setCopied(""), 2000); } catch {}
   };
-  const upiLink = p.upi
-    ? "upi://pay?" + new URLSearchParams({ pa: p.upi, pn: p.name, cu: "INR", ...(amount ? { am: amount.toFixed(2) } : {}), ...(orderNo ? { tn: "Order " + orderNo } : {}) }).toString()
+  const q = p.upi
+    ? new URLSearchParams({ pa: p.upi, pn: p.name, cu: "INR", ...(amount ? { am: amount.toFixed(2) } : {}), ...(orderNo ? { tn: "Order " + orderNo } : {}) }).toString()
     : "";
+  const upiLink = q ? "upi://pay?" + q : "";
+  // each app has its own link scheme; the phone opens the app if it is installed
+  const apps: [string, string][] = q
+    ? [["Google Pay", "tez://upi/pay?" + q], ["PhonePe", "phonepe://pay?" + q], ["Paytm", "paytmmp://pay?" + q], ["CRED", "credpay://upi/pay?" + q], ["BHIM", "bhim://upi/pay?" + q]]
+    : [];
   const rows: [string, string][] = [["Account name", p.name], ["Bank", p.bank], ["Account no.", p.account], ["IFSC", p.ifsc], ["Account type", p.accountType]];
   return (
     <>
@@ -35,8 +40,16 @@ export default function PaymentDetails({ payment: p, amount, orderNo, className 
               <button type="button" className="b sm" onClick={() => copy("upi", p.upi)}>{copied === "upi" ? "Copied" : "Copy"}</button>
             </div>
           )}
-          {upiLink && <a className="btn wa" href={upiLink}>Pay{amount ? " " + inr(amount) : ""} in a UPI app</a>}
-          {upiLink && <p className="note">Ordering on this phone? You cannot scan your own screen: tap the green button, or save the scanner and open it from your UPI app.</p>}
+          {upiLink && (
+            <>
+              <h3>Pay{amount ? " " + inr(amount) : ""} with an app</h3>
+              <div className="upiapps">
+                {apps.map(([name, href]) => <a key={name} className="b" href={href}>{name}</a>)}
+                <a className="b wa" href={upiLink}>Other UPI app</a>
+              </div>
+              <p className="note">Ordering on this phone? You cannot scan your own screen: tap your payment app above. It opens with the amount filled in. If nothing opens, that app is not installed: try another one, or choose “Other UPI app” to pick from your phone.</p>
+            </>
+          )}
           <h3>Bank transfer</h3>
           {rows.filter(([, v]) => v).map(([k, v]) => (
             <div className="kvrow" key={k}>
